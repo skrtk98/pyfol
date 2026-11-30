@@ -153,3 +153,7 @@ S(i)S(j)=S(j+iS(j))
 - Python のモジュール内の名前やオブジェクトを書き換えれば発行処理を迂回できる。Pyright に依存型検査や証明器自身の健全性の証明を期待する設計ではない。
 
 [Pyright 公式ドキュメントのファイル単位の型検査設定](https://github.com/microsoft/pyright/blob/main/docs/comments.md#file-level-type-controls)
+
+## ライセンス
+
+[MIT License](LICENSE)
