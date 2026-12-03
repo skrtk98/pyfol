@@ -281,7 +281,13 @@ class Naturals:
         # See the accompanying notes for the positive/negative decomposition.
         difference = sum_poly(poly(a), poly(b), -1)
         known: Polynomial = {}
-        for sign, factor, proof in certificate:
+        premises: list[Proof[Formula]] = []
+        for entry in certificate:
+            # Read each entry exactly once, from an exact tuple: a tuple subclass
+            # could yield one proof to the check and another to the issued proof.
+            require(type(entry) is tuple and len(entry) == 3,
+                    "certificate entries must be (sign, factor, proof) tuples")
+            sign, factor, proof = entry
             # Exact integer arithmetic only: float coefficients round silently.
             require(type(sign) is int, "certificate coefficients must be int")
             require(_is_term(factor), "certificate factor must be a term")
@@ -289,11 +295,12 @@ class Naturals:
             eq = proof.conclusion
             delta = sum_poly(poly(eq.left), poly(eq.right), -1)
             known = sum_poly(known, product_poly(poly(factor), delta), sign)
+            premises.append(proof)
         require(difference == known, f"polynomial certificate failed: {a!r} vs {b!r}")
         return _RULES.derive(
             Eq(a, b), self.add_zero, self.add_succ, self.add_assoc, self.add_comm,
             self.mul_zero, self.mul_one, self.mul_comm, self.mul_assoc, self.distrib,
-            self.cancel, *(proof for _, _, proof in certificate),
+            self.cancel, *premises,
         )
 
 
